@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Presensi Guru</title>
+<style>
+  :root{
+    --kertas:#F7F3EA;
+    --kertas-gelap:#EFE8D8;
+    --tinta:#24313F;
+    --tinta-lembut:#5B6B78;
+    --hijau:#2F5233;
+    --hijau-terang:#3F6B44;
+    --hijau-gelap:#213B25;
+    --merah:#A6432A;
+    --kuning:#C9932A;
+    --garis:#D8CFB8;
+    --putih:#FFFDF8;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--kertas);
+    color:var(--tinta);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  h1,h2,h3{font-family: Georgia, "Times New Roman", serif; margin:0;}
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:6px;
+    font-size:0.85rem;
+    font-weight:600;
+    padding:10px 16px;
+    transition:transform 0.08s ease, filter 0.15s ease;
+    font-family:inherit;
+  }
+  button:active{transform:translateY(1px);}
+  button:focus-visible, input:focus-visible, select:focus-visible{outline:2px solid var(--hijau); outline-offset:2px;}
+  input, select{
+    font-family:inherit;
+    border:1px solid var(--garis);
+    background:var(--kertas);
+    border-radius:6px;
+    padding:9px 10px;
+    font-size:0.88rem;
+    color:var(--tinta);
+  }
+  .btn-hijau{background:var(--hijau); color:var(--kertas);}
+  .btn-hijau:hover{filter:brightness(1.08);}
+  .btn-ghost{background:transparent; border:1px solid var(--garis); color:var(--tinta);}
+  .btn-ghost:hover{background:var(--kertas-gelap);}
+  .btn-merah{background:var(--merah); color:var(--kertas);}
+  .btn-merah:hover{filter:brightness(1.08);}
+  .hidden{display:none !important;}
+
+  /* ===== LOGIN ===== */
+  #viewLogin{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(47,82,51,0.06), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(47,82,51,0.06), transparent 45%),
+      var(--kertas);
+  }
+  .login-card{
+    background:var(--putih);
+    border:1px solid var(--garis);
+    border-radius:12px;
+    padding:36px 32px;
+    max-width:380px;
+    width:100%;
+    box-shadow:0 8px 24px rgba(36,49,63,0.08);
+    position:relative;
+  }
+  .login-stempel{
+    width:56px; height:56px;
+    border-radius:50%;
+    background:var(--hijau);
+    color:var(--kertas);
+    display:flex; align-items:center; justify-content:center;
+    font-family:Georgia, serif;
+    font-size:1.5rem;
+    font-weight:700;
+    margin:0 auto 14px;
+    box-shadow:0 3px 8px rgba(47,82,51,0.3);
+  }
+  .login-card h1{
+    text-align:center;
+    font-size:1.3rem;
+    margin-bottom:4px;
+  }
+  .login-sub{
+    text-align:center;
+    color:var(--tinta-lembut);
+    font-size:0.82rem;
+    margin-bottom:22px;
+  }
+  .login-field{margin-bottom:14px; display:flex; flex-direction:column; gap:5px;}
+  .login-field label{font-size:0.75rem; font-weight:600; color:var(--tinta-lembut); text-transform:uppercase; letter-spacing:0.4px;}
+  .login-field input{width:100%; padding:11px 12px;}
+  #btnLogin{width:100%; padding:12px; margin-top:6px; font-size:0.92rem;}
+  .login-error{
+    color:var(--merah);
+    font-size:0.8rem;
+    margin-top:10px;
+    text-align:center;
+    min-height:1em;
+  }
+  .login-hint{
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px dashed var(--garis);
+    font-size:0.75rem;
+    color:var(--tinta-lembut);
+    text-align:center;
+  }
+
+  /* ===== APP SHELL ===== */
+  #viewApp{
+    display:flex;
+    min-height:100vh;
+  }
+  .sidebar{
+    width:230px;
+    background:var(--hijau-gelap);
+    color:var(--kertas);
+    display:flex;
+    flex-direction:column;
+    flex-shrink:0;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .sidebar-brand{
+    padding:22px 20px 18px;
+    border-bottom:1px solid rgba(247,243,234,0.12);
+  }
+  .sidebar-brand .stempel-mini{
+    width:34px; height:34px;
+    border-radius:50%;
+    background:var(--kertas);
+    color:var(--hijau-gelap);
+    display:flex; align-items:center; justify-content:center;
+    font-family:Georgia,serif;
+    font-weight:700;
+    font-size:0.95rem;
+    margin-bottom:8px;
+  }
+  .sidebar-brand div.nama-app{font-weight:700; font-size:0.95rem; line-height:1.3;}
+  .sidebar-brand div.sub-app{font-size:0.7rem; opacity:0.7; margin-top:2px;}
+  .nav-list{
+    list-style:none;
+    margin:0; padding:14px 10px;
+    flex:1;
+  }
+  .nav-list li{margin-bottom:3px;}
+  .nav-btn{
+    width:100%;
+    text-align:left;
+    background:transparent;
+    color:rgba(247,243,234,0.75);
+    border-radius:8px;
+    padding:11px 14px;
+    font-size:0.86rem;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .nav-btn:hover{background:rgba(247,243,234,0.08); color:var(--kertas);}
+  .nav-btn.aktif{background:var(--hijau); color:var(--kertas); font-weight:700;}
+  .sidebar-footer{
+    padding:14px 20px 20px;
+    border-top:1px solid rgba(247,243,234,0.12);
+  }
+  .sidebar-footer .user-name{font-size:0.82rem; font-weight:600;}
+  .sidebar-footer .user-role{font-size:0.7rem; opacity:0.6; margin-bottom:10px;}
+  #btnLogout{width:100%; font-size:0.8rem; padding:8px;}
+
+  .main-area{
+    flex:1;
+    min-width:0;
+    padding:26px 30px 60px;
+  }
+  .main-area h2{font-size:1.4rem; margin-bottom:2px;}
+  .main-sub{color:var(--tinta-lembut); font-size:0.85rem; margin-bottom:22px;}
+  .topbar-jam{
+    float:right;
+    background:var(--putih);
+    border:1px solid var(--garis);
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:0.85rem;
+    font-weight:600;
+    color:var(--hijau);
+  }
+
+  /* ===== DASHBOARD ===== */
+  .kartu-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+    gap:14px;
+    margin-bottom:22px;
+  }
+  .kartu-stat{
+    background:var(--putih);
+    border:1px solid var(--garis);
+    border-radius:10px;
+    padding:16px;
+  }
+  .kartu-stat .angka{font-family:Georgia,serif; font-size:1.7rem; font-weight:700; color:var(--hijau);}
+  .kartu-stat.alpa .angka{color:var(--merah);}
+  .kartu-stat.izin .angka{color:var(--kuning);}
+  .kartu-stat .label{font-size:0.72rem; text-transform:uppercase; color:var(--tinta-lembut); letter-spacing:0.4px; margin-top:2px;}
+
+  .panel{
+    background:var(--putih);
+    border:1px solid var(--garis);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:18px;
+  }
+  .panel h3{font-size:1rem; margin-bottom:12px;}
+
+  .aktivitas-item{
+    display:flex;
+    justify-content:space-between;
+    padding:9px 0;
+    border-bottom:1px solid var(--garis);
+    font-size:0.85rem;
+  }
+  .aktivitas-item:last-child{border-bottom:none;}
+  .tag-status{
+    padding:2px 9px;
+    border-radius:20px;
+    font-size:0.72rem;
+    font-weight:700;
+  }
+  .tag-H{background:rgba(47,82,51,0.12); color:var(--hijau);}
+  .tag-I{background:rgba(201,147,42,0.15); color:var(--kuning);}
+  .tag-S{background:rgba(184,114,47,0.15); color:#B8722F;}
+  .tag-A{background:rgba(166,67,42,0.12); color:var(--merah);}
+
+  /* ===== DATA GURU ===== */
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:16px;
+    align-items:center;
+  }
+  .toolbar input[type=text]{flex:1; min-width:160px;}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--putih);
+    border:1px solid var(--garis);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  thead th{
+    background:var(--hijau);
+    color:var(--kertas);
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    padding:10px 8px;
+    text-align:left;
+    font-weight:600;
+  }
+  tbody td{
+    padding:10px 8px;
+    border-bottom:1px solid var(--garis);
+    font-size:0.85rem;
+    vertical-align:middle;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--kertas);}
+  .badge-aktif{
+    background:rgba(47,82,51,0.12); color:var(--hijau);
+    padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:700;
+  }
+  .icon-btn{
+    background:transparent; border:none; font-size:1rem; padding:4px 7px; border-radius:5px; color:var(--tinta-lembut);
+  }
+  .icon-btn:hover{background:var(--kertas-gelap);}
+  .icon-btn.hapus:hover{color:var(--merah); background:rgba(166,67,42,0.08);}
+  .kosong-baris{text-align:center; padding:34px; color:var(--tinta-lembut); font-size:0.88rem;}
+
+  /* modal */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(36,49,63,0.45);
+    display:flex; align-items:center; justify-content:center;
+    z-index:50; padding:20px;
+  }
+  .modal-box{
+    background:var(--putih); border-radius:12px; padding:26px 26px 22px;
+    max-width:420px; width:100%;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  }
+  .modal-box h3{margin-bottom:16px;}
+  .modal-field{margin-bottom:12px; display:flex; flex-direction:column; gap:5px;}
+  .modal-field label{font-size:0.75rem; font-weight:600; color:var(--tinta-lembut); text-transform:uppercase; letter-spacing:0.4px;}
+  .modal-field input, .modal-field select{width:100%;}
+  .modal-aksi{display:flex; gap:10px; justify-content:flex-end; margin-top:16px;}
+
+  /* ===== PRESENSI HARIAN ===== */
+  .gps-panel{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:18px;
+  }
+  .gps-status{
+    display:flex; align-items:center; gap:10px;
+    background:var(--putih);
+    border:1px solid var(--garis);
+    border-radius:10px;
+    padding:12px 16px;
+    flex:1;
+    min-width:220px;
+  }
+  .gps-dot{width:11px; height:11px; border-radius:50%; background:var(--tinta-lembut); flex-shrink:0;}
+  .gps-dot.aktif{background:var(--hijau); box-shadow:0 0 0 4px rgba(47,82,51,0.15);}
+  .gps-dot.gagal{background:var(--merah); box-shadow:0 0 0 4px rgba(166,67,42,0.15);}
+  .gps-text .judul{font-size:0.85rem; font-weight:700;}
+  .gps-text .sub{font-size:0.75rem; color:var(--tinta-lembut);}
+
+  .status-group{display:flex; gap:4px; flex-wrap:wrap;}
+  .stempel{
+    position:relative; width:32px; height:32px; border-radius:50%;
+    border:2px solid var(--garis); background:var(--kertas); cursor:pointer;
+    font-size:0.66rem; font-weight:700; color:var(--tinta-lembut);
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.15s ease;
+  }
+  .stempel:hover{border-color:var(--tinta-lembut);}
+  .stempel.aktif-H{background:var(--hijau); border-color:var(--hijau); color:var(--kertas); transform:scale(1.08) rotate(-4deg); box-shadow:0 2px 5px rgba(47,82,51,0.35);}
+  .stempel.aktif-I{background:var(--kuning); border-color:var(--kuning); color:var(--putih); transform:scale(1.08) rotate(3deg); box-shadow:0 2px 5px rgba(201,147,42,0.35);}
+  .stempel.aktif-S{background:#B8722F; border-color:#B8722F; color:var(--putih); transform:scale(1.08) rotate(-3deg); box-shadow:0 2px 5px rgba(184,114,47,0.35);}
+  .stempel.aktif-A{background:var(--merah); border-color:var(--merah); color:var(--kertas); transform:scale(1.08) rotate(4deg); box-shadow:0 2px 5px rgba(166,67,42,0.35);}
+  .jam-input{border:1px solid var(--garis); background:var(--kertas); border-radius:5px; padding:5px 6px; font-size:0.78rem; width:78px;}
+  .jam-input:disabled{opacity:0.35;}
+  .ket-input{border:1px solid var(--garis); background:var(--kertas); border-radius:5px; padding:6px 8px; font-size:0.78rem; width:100%;}
+
+  /* ===== LAPORAN ===== */
+  .filter-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:end;}
+  .filter-field{display:flex; flex-direction:column; gap:4px;}
+  .filter-field label{font-size:0.72rem; text-transform:uppercase; color:var(--tinta-lembut); font-weight:600; letter-spacing:0.4px;}
+
+  @media (max-width:860px){
+    .sidebar{
+      width:100%; height:auto; position:relative;
+      flex-direction:row; overflow-x:auto;
+    }
+    .sidebar-brand{display:none;}
+    .nav-list{display:flex; padding:8px; gap:4px; flex:none;}
+    .nav-list li{margin:0;}
+    .nav-btn{white-space:nowrap;}
+    .sidebar-footer{display:none;}
+    #viewApp{flex-direction:column;}
+    .main-area{padding:18px 16px 50px;}
+    table, thead, tbody, th, td, tr{display:block;}
+    thead{display:none;}
+    tbody tr{border:1px solid var(--garis); border-radius:8px; margin-bottom:12px; padding:10px;}
+    tbody td{border:none; padding:6px 2px;}
+    tbody td::before{
+      content:attr(data-label); display:block; font-size:0.68rem; text-transform:uppercase;
+      color:var(--tinta-lembut); font-weight:600; margin-bottom:3px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .stempel{transition:none;}
+    .stempel.aktif-H,.stempel.aktif-I,.stempel.aktif-S,.stempel.aktif-A{transform:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN ========== -->
+<div id="viewLogin">
+  <div class="login-card">
+    <div class="login-stempel">PG</div>
+    <h1>Presensi Guru</h1>
+    <div class="login-sub">Masuk sebagai Admin/Operator Sekolah</div>
+    <div class="login-field">
+      <label for="loginUser">Nama Pengguna</label>
+      <input type="text" id="loginUser" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label for="loginPass">Kata Sandi</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-hijau" id="btnLogin">Masuk</button>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-hint">Akun awal: <strong>admin</strong> / <strong>admin123</strong><br>(bisa diganti di menu Pengaturan)</div>
+  </div>
+</div>
+
+<!-- ========== APP ========== -->
+<div id="viewApp" class="hidden">
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="stempel-mini">PG</div>
+      <div class="nama-app" id="sidebarSekolah">Presensi Guru</div>
+      <div class="sub-app">Sistem Presensi Sekolah</div>
+    </div>
+    <ul class="nav-list">
+      <li><button class="nav-btn" data-page="dashboard">🏠 Beranda</button></li>
+      <li><button class="nav-btn" data-page="dataguru">👥 Data Guru</button></li>
+      <li><button class="nav-btn" data-page="presensi">📍 Presensi Harian</button></li>
+      <li><button class="nav-btn" data-page="laporan">📄 Laporan</button></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="user-name" id="footerUserName">Admin</div>
+      <div class="user-role">Operator Sekolah</div>
+      <button class="btn-ghost" id="btnLogout">Keluar</button>
+    </div>
+  </div>
+
+  <div class="main-area">
+
+    <!-- ===== DASHBOARD ===== -->
+    <section id="pageDashboard" class="page">
+      <div class="topbar-jam" id="jamSekarang">--:--</div>
+      <h2>Beranda</h2>
+      <div class="main-sub" id="tanggalDashboard"></div>
+
+      <div class="kartu-grid">
+        <div class="kartu-stat"><div class="angka" id="dbHadir">0</div><div class="label">Hadir Hari Ini</div></div>
+        <div class="kartu-stat izin"><div class="angka" id="dbIzin">0</div><div class="label">Izin/Sakit</div></div>
+        <div class="kartu-stat alpa"><div class="angka" id="dbAlpa">0</div><div class="label">Alpa</div></div>
+        <div class="kartu-stat"><div class="angka" id="dbTotal">0</div><div class="label">Total Guru</div></div>
+      </div>
+
+      <div class="panel">
+        <h3>Aktivitas Presensi Terbaru</h3>
+        <div id="dbAktivitas"></div>
+      </div>
+    </section>
+
+    <!-- ===== DATA GURU ===== -->
+    <section id="pageDataGuru" class="page hidden">
+      <h2>Data Guru</h2>
+      <div class="main-sub">Kelola daftar guru di sekolah ini</div>
+
+      <div class="toolbar">
+        <input type="text" id="cariGuru" placeholder="Cari nama atau NIP...">
+        <button class="btn-hijau" id="btnTambahGuru">+ Tambah Guru</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>NIP</th>
+            <th>Mata Pelajaran</th>
+            <th>Status</th>
+            <th style="width:80px"></th>
+          </tr>
+        </thead>
+        <tbody id="tabelGuru"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== PRESENSI HARIAN ===== -->
+    <section id="pagePresensi" class="page hidden">
+      <h2>Presensi Harian</h2>
+      <div class="main-sub" id="tanggalPresensi"></div>
+
+      <div class="gps-panel">
+        <div class="gps-status">
+          <div class="gps-dot" id="gpsDot"></div>
+          <div class="gps-text">
+            <div class="judul" id="gpsJudul">Lokasi belum diverifikasi</div>
+            <div class="sub" id="gpsSub">Klik "Verifikasi Lokasi" untuk mengaktifkan GPS check-in</div>
+          </div>
+        </div>
+        <button class="btn-hijau" id="btnGps">📍 Verifikasi Lokasi</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Guru</th>
+            <th style="width:170px">Status</th>
+            <th style="width:170px">Jam Masuk / Pulang</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="tabelPresensi"></tbody>
+      </table>
+    </section>
+
+    <!-- ===== LAPORAN ===== -->
+    <section id="pageLaporan" class="page hidden">
+      <h2>Laporan / Riwayat</h2>
+      <div class="main-sub">Rekap presensi guru per periode</div>
+
+      <div class="filter-row">
+        <div class="filter-field">
+          <label>Dari Tanggal</label>
+          <input type="date" id="filterDari">
+        </div>
+        <div class="filter-field">
+          <label>Sampai Tanggal</label>
+          <input type="date" id="filterSampai">
+        </div>
+        <div class="filter-field">
+          <label>Guru</label>
+          <select id="filterGuru"><option value="">Semua Guru</option></select>
+        </div>
+        <button class="btn-ghost" id="btnExportLaporan">⬇ Export CSV</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Nama Guru</th>
+            <th>Status</th>
+            <th>Jam Masuk</th>
+            <th>Jam Pulang</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="tabelLaporan"></tbody>
+      </table>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'sistemPresensiGuruData';
+
+  const DEFAULT_DATA = {
+    sekolah: 'Sekolah Saya',
+    akun: { user: 'admin', pass: 'admin123' },
+    guru: [],
+    presensiHarian: {},   // { 'YYYY-MM-DD': { guruId: {status, jamMasuk, jamPulang, keterangan} } }
+    gpsVerified: false
+  };
+
+  let data = structuredClone(DEFAULT_DATA);
+  let loggedIn = false;
+
+  function idBaru(prefix){ return prefix + Date.now() + Math.floor(Math.random()*1000); }
+
+  function muatData(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        data = Object.assign(structuredClone(DEFAULT_DATA), parsed);
+      }
+    }catch(e){ console.error('Gagal memuat data', e); }
+  }
+  function simpanData(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch(e){ console.error('Gagal menyimpan data', e); }
+  }
+
+  function escapeHtml(str){
+    if(!str) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+  function formatTanggalIndo(tglStr){
+    const hariList = ['Minggu','Senin','Selasa','Rabu','Kamis',"Jum'at",'Sabtu'];
+    const bulanList = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const d = new Date(tglStr + 'T00:00:00');
+    if(isNaN(d)) return '';
+    return `${hariList[d.getDay()]}, ${d.getDate()} ${bulanList[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  /* ===================== LOGIN ===================== */
+  document.getElementById('btnLogin').addEventListener('click', tryLogin);
+  document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') tryLogin(); });
+  document.getElementById('loginUser').addEventListener('keydown', e=>{ if(e.key==='Enter') tryLogin(); });
+
+  function tryLogin(){
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+    if(u === data.akun.user && p === data.akun.pass){
+      errEl.textContent = '';
+      loggedIn = true;
+      document.getElementById('viewLogin').classList.add('hidden');
+      document.getElementById('viewApp').classList.remove('hidden');
+      document.getElementById('footerUserName').textContent = 'Admin (' + u + ')';
+      document.getElementById('sidebarSekolah').textContent = data.sekolah || 'Presensi Guru';
+      gotoPage('dashboard');
+    } else {
+      errEl.textContent = 'Nama pengguna atau kata sandi salah.';
+    }
+  }
+
+  document.getElementById('btnLogout').addEventListener('click', ()=>{
+    loggedIn = false;
+    document.getElementById('viewApp').classList.add('hidden');
+    document.getElementById('viewLogin').classList.remove('hidden');
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginError').textContent = '';
+  });
+
+  /* ===================== NAVIGASI ===================== */
+  const halamanMap = {
+    dashboard: 'pageDashboard',
+    dataguru: 'pageDataGuru',
+    presensi: 'pagePresensi',
+    laporan: 'pageLaporan'
+  };
+
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> gotoPage(btn.dataset.page));
+  });
+
+  function gotoPage(key){
+    document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+    document.getElementById(halamanMap[key]).classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('aktif', b.dataset.page===key));
+    if(key==='dashboard') renderDashboard();
+    if(key==='dataguru') renderDataGuru();
+    if(key==='presensi') renderPresensi();
+    if(key==='laporan') renderLaporan();
+  }
+
+  /* ===================== JAM BERJALAN ===================== */
+  function updateJam(){
+    const now = new Date();
+    const jam = String(now.getHours()).padStart(2,'0');
+    const menit = String(now.getMinutes()).padStart(2,'0');
+    const el = document.getElementById('jamSekarang');
+    if(el) el.textContent = `${jam}:${menit} WIB`;
+  }
+  setInterval(updateJam, 1000*30);
+
+  /* ===================== DASHBOARD ===================== */
+  function renderDashboard(){
+    updateJam();
+    document.getElementById('tanggalDashboard').textContent = formatTanggalIndo(todayStr());
+    const hariIni = data.presensiHarian[todayStr()] || {};
+    let hadir=0, izinSakit=0, alpa=0;
+    Object.values(hariIni).forEach(p=>{
+      if(p.status==='H') hadir++;
+      else if(p.status==='I' || p.status==='S') izinSakit++;
+      else if(p.status==='A') alpa++;
+    });
+    document.getElementById('dbHadir').textContent = hadir;
+    document.getElementById('dbIzin').textContent = izinSakit;
+    document.getElementById('dbAlpa').textContent = alpa;
+    document.getElementById('dbTotal').textContent = data.guru.length;
+
+    const statusNama = {H:'Hadir', I:'Izin', S:'Sakit', A:'Alpa'};
+    const aktivitasEl = document.getElementById('dbAktivitas');
+    const entries = Object.entries(hariIni).filter(([,p])=>p.status);
+    if(entries.length===0){
+      aktivitasEl.innerHTML = `<div class="kosong-baris">Belum ada presensi tercatat hari ini.</div>`;
+    } else {
+      aktivitasEl.innerHTML = entries.map(([guruId,p])=>{
+        const guru = data.guru.find(g=>g.id===guruId);
+        const nama = guru ? guru.nama : '(guru dihapus)';
+        return `<div class="aktivitas-item">
+          <span>${escapeHtml(nama)}${p.jamMasuk ? ' — check-in ' + p.jamMasuk + ' WIB' : ''}</span>
+          <span class="tag-status tag-${p.status}">${statusNama[p.status]}</span>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  /* ===================== DATA GURU ===================== */
+  let editGuruId = null;
+
+  function renderDataGuru(){
+    const cari = (document.getElementById('cariGuru').value || '').toLowerCase();
+    const tbody = document.getElementById('tabelGuru');
+    const daftar = data.guru.filter(g =>
+      g.nama.toLowerCase().includes(cari) || (g.nip||'').toLowerCase().includes(cari)
+    );
+    if(daftar.length===0){
+      tbody.innerHTML = `<tr><td colspan="5"><div class="kosong-baris">Belum ada guru yang cocok. Klik "+ Tambah Guru" untuk menambahkan.</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = daftar.map(g => `
+      <tr>
+        <td data-label="Nama">${escapeHtml(g.nama)}</td>
+        <td data-label="NIP">${escapeHtml(g.nip)}</td>
+        <td data-label="Mata Pelajaran">${escapeHtml(g.mapel)}</td>
+        <td data-label="Status"><span class="badge-aktif">Aktif</span></td>
+        <td data-label="">
+          <button class="icon-btn" data-aksi="edit" data-id="${g.id}" title="Ubah">✎</button>
+          <button class="icon-btn hapus" data-aksi="hapus" data-id="${g.id}" title="Hapus">✕</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('cariGuru').addEventListener('input', renderDataGuru);
+
+  document.getElementById('tabelGuru').addEventListener('click', e=>{
+    const btn = e.target.closest('.icon-btn');
+    if(!btn) return;
+    const id = btn.dataset.id;
+    if(btn.dataset.aksi === 'edit'){
+      bukaModalGuru(id);
+    } else if(btn.dataset.aksi === 'hapus'){
+      if(confirm('Hapus guru ini dari daftar? Riwayat presensinya akan tetap tersimpan.')){
+        data.guru = data.guru.filter(g=>g.id!==id);
+        simpanData();
+        renderDataGuru();
+      }
+    }
+  });
+
+  document.getElementById('btnTambahGuru').addEventListener('click', ()=> bukaModalGuru(null));
+
+  function bukaModalGuru(id){
+    editGuruId = id;
+    const guru = id ? data.guru.find(g=>g.id===id) : { nama:'', nip:'', mapel:'' };
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.id = 'modalGuru';
+    overlay.innerHTML = `
+      <div class="modal-box">
+        <h3>${id ? 'Ubah Data Guru' : 'Tambah Guru Baru'}</h3>
+        <div class="modal-field">
+          <label>Nama Guru</label>
+          <input type="text" id="mNama" value="${escapeHtml(guru.nama)}" placeholder="cth. Siti Aminah, S.Pd">
+        </div>
+        <div class="modal-field">
+          <label>NIP</label>
+          <input type="text" id="mNip" value="${escapeHtml(guru.nip)}" placeholder="cth. 109-07320000002">
+        </div>
+        <div class="modal-field">
+          <label>Mata Pelajaran</label>
+          <input type="text" id="mMapel" value="${escapeHtml(guru.mapel)}" placeholder="cth. Bahasa Indonesia">
+        </div>
+        <div class="modal-aksi">
+          <button class="btn-ghost" id="btnBatalGuru">Batal</button>
+          <button class="btn-hijau" id="btnSimpanGuru">Simpan</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.getElementById('btnBatalGuru').addEventListener('click', tutupModalGuru);
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) tutupModalGuru(); });
+    document.getElementById('btnSimpanGuru').addEventListener('click', simpanGuru);
+    document.getElementById('mNama').focus();
+  }
+
+  function tutupModalGuru(){
+    const overlay = document.getElementById('modalGuru');
+    if(overlay) overlay.remove();
+    editGuruId = null;
+  }
+
+  function simpanGuru(){
+    const nama = document.getElementById('mNama').value.trim();
+    const nip = document.getElementById('mNip').value.trim();
+    const mapel = document.getElementById('mMapel').value.trim();
+    if(!nama){
+      alert('Nama guru wajib diisi.');
+      return;
+    }
+    if(editGuruId){
+      const g = data.guru.find(x=>x.id===editGuruId);
+      g.nama = nama; g.nip = nip; g.mapel = mapel;
+    } else {
+      data.guru.push({ id: idBaru('g'), nama, nip, mapel });
+    }
+    simpanData();
+    tutupModalGuru();
+    renderDataGuru();
+  }
+
+  /* ===================== PRESENSI HARIAN ===================== */
+  function renderPresensi(){
+    document.getElementById('tanggalPresensi').textContent = formatTanggalIndo(todayStr());
+    const tbody = document.getElementById('tabelPresensi');
+    if(data.guru.length===0){
+      tbody.innerHTML = `<tr><td colspan="4"><div class="kosong-baris">Belum ada guru terdaftar. Tambahkan di menu Data Guru terlebih dahulu.</div></td></tr>`;
+      return;
+    }
+    if(!data.presensiHarian[todayStr()]) data.presensiHarian[todayStr()] = {};
+    const hariIni = data.presensiHarian[todayStr()];
+
+    tbody.innerHTML = data.guru.map(g=>{
+      const p = hariIni[g.id] || { status:'', jamMasuk:'', jamPulang:'', keterangan:'' };
+      return `
+        <tr>
+          <td data-label="Nama Guru"><strong>${escapeHtml(g.nama)}</strong></td>
+          <td data-label="Status">
+            <div class="status-group">
+              <button class="stempel ${p.status==='H'?'aktif-H':''}" data-id="${g.id}" data-status="H" title="Hadir">H</button>
+              <button class="stempel ${p.status==='I'?'aktif-I':''}" data-id="${g.id}" data-status="I" title="Izin">I</button>
+              <button class="stempel ${p.status==='S'?'aktif-S':''}" data-id="${g.id}" data-status="S" title="Sakit">S</button>
+              <button class="stempel ${p.status==='A'?'aktif-A':''}" data-id="${g.id}" data-status="A" title="Alpa">A</button>
+            </div>
+          </td>
+          <td data-label="Jam Masuk / Pulang">
+            <div style="display:flex; gap:6px;">
+              <input class="jam-input" type="time" data-id="${g.id}" data-field="jamMasuk" value="${p.jamMasuk||''}" ${p.status!=='H'?'disabled':''}>
+              <input class="jam-input" type="time" data-id="${g.id}" data-field="jamPulang" value="${p.jamPulang||''}" ${p.status!=='H'?'disabled':''}>
+            </div>
+          </td>
+          <td data-label="Keterangan">
+            <input class="ket-input" type="text" data-id="${g.id}" data-field="keterangan" value="${escapeHtml(p.keterangan||'')}" placeholder="cth. rapat dinas">
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('tabelPresensi').addEventListener('click', e=>{
+    const stempel = e.target.closest('.stempel');
+    if(!stempel) return;
+    const id = stempel.dataset.id;
+    const status = stempel.dataset.status;
+    const hariIni = data.presensiHarian[todayStr()];
+    if(!hariIni[id]) hariIni[id] = { status:'', jamMasuk:'', jamPulang:'', keterangan:'' };
+    const p = hariIni[id];
+    p.status = (p.status === status) ? '' : status;
+    if(p.status === 'H' && !p.jamMasuk){
+      const now = new Date();
+      p.jamMasuk = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    }
+    if(p.status !== 'H'){ p.jamMasuk=''; p.jamPulang=''; }
+    simpanData();
+    renderPresensi();
+  });
+
+  document.getElementById('tabelPresensi').addEventListener('input', e=>{
+    const el = e.target;
+    const id = el.dataset.id;
+    const field = el.dataset.field;
+    if(!id || !field) return;
+    const hariIni = data.presensiHarian[todayStr()];
+    if(!hariIni[id]) hariIni[id] = { status:'', jamMasuk:'', jamPulang:'', keterangan:'' };
+    hariIni[id][field] = el.value;
+    simpanData();
+  });
+
+  document.getElementById('btnGps').addEventListener('click', ()=>{
+    const dot = document.getElementById('gpsDot');
+    const judul = document.getElementById('gpsJudul');
+    const sub = document.getElementById('gpsSub');
+    if(!navigator.geolocation){
+      dot.className = 'gps-dot gagal';
+      judul.textContent = 'GPS tidak didukung perangkat ini';
+      sub.textContent = 'Gunakan perangkat dengan dukungan lokasi untuk verifikasi.';
+      return;
+    }
+    judul.textContent = 'Mencari lokasi...';
+    sub.textContent = 'Mohon izinkan akses lokasi pada browser.';
+    navigator.geolocation.getCurrentPosition(
+      pos=>{
+        dot.className = 'gps-dot aktif';
+        judul.textContent = 'Lokasi Terverifikasi ✓';
+        sub.textContent = `Akurasi ±${Math.round(pos.coords.accuracy)}m — koordinat tercatat untuk keperluan absensi.`;
+        data.gpsVerified = true;
+        simpanData();
+      },
+      err=>{
+        dot.className = 'gps-dot gagal';
+        judul.textContent = 'Verifikasi lokasi gagal';
+        sub.textContent = 'Pastikan izin lokasi diaktifkan, lalu coba lagi.';
+      },
+      { enableHighAccuracy:true, timeout:10000 }
+    );
+  });
+
+  /* ===================== LAPORAN ===================== */
+  function isiFilterGuru(){
+    const sel = document.getElementById('filterGuru');
+    sel.innerHTML = '<option value="">Semua Guru</option>' +
+      data.guru.map(g=>`<option value="${g.id}">${escapeHtml(g.nama)}</option>`).join('');
+  }
+
+  function renderLaporan(){
+    isiFilterGuru();
+    if(!document.getElementById('filterDari').value){
+      const d = new Date();
+      d.setDate(d.getDate()-7);
+      document.getElementById('filterDari').value = d.toISOString().slice(0,10);
+    }
+    if(!document.getElementById('filterSampai').value){
+      document.getElementById('filterSampai').value = todayStr();
+    }
+    tampilkanLaporan();
+  }
+
+  function ambilBarisLaporan(){
+    const dari = document.getElementById('filterDari').value;
+    const sampai = document.getElementById('filterSampai').value;
+    const guruFilter = document.getElementById('filterGuru').value;
+    const statusNama = {H:'Hadir', I:'Izin', S:'Sakit', A:'Alpa'};
+    const baris = [];
+    Object.entries(data.presensiHarian).forEach(([tgl, catatan])=>{
+      if(dari && tgl < dari) return;
+      if(sampai && tgl > sampai) return;
+      Object.entries(catatan).forEach(([guruId, p])=>{
+        if(!p.status) return;
+        if(guruFilter && guruId !== guruFilter) return;
+        const guru = data.guru.find(g=>g.id===guruId);
+        baris.push({
+          tanggal: tgl,
+          nama: guru ? guru.nama : '(guru dihapus)',
+          status: statusNama[p.status] || p.status,
+          jamMasuk: p.jamMasuk || '-',
+          jamPulang: p.jamPulang || '-',
+          keterangan: p.keterangan || '-'
+        });
+      });
+    });
+    baris.sort((a,b)=> b.tanggal.localeCompare(a.tanggal));
+    return baris;
+  }
+
+  function tampilkanLaporan(){
+    const tbody = document.getElementById('tabelLaporan');
+    const baris = ambilBarisLaporan();
+    if(baris.length===0){
+      tbody.innerHTML = `<tr><td colspan="6"><div class="kosong-baris">Tidak ada data presensi pada rentang ini.</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = baris.map(b=>`
+      <tr>
+        <td data-label="Tanggal">${formatTanggalIndo(b.tanggal)}</td>
+        <td data-label="Nama Guru">${escapeHtml(b.nama)}</td>
+        <td data-label="Status">${escapeHtml(b.status)}</td>
+        <td data-label="Jam Masuk">${b.jamMasuk}</td>
+        <td data-label="Jam Pulang">${b.jamPulang}</td>
+        <td data-label="Keterangan">${escapeHtml(b.keterangan)}</td>
+      </tr>
+    `).join('');
+  }
+
+  ['filterDari','filterSampai','filterGuru'].forEach(id=>{
+    document.getElementById(id).addEventListener('change', tampilkanLaporan);
+  });
+
+  document.getElementById('btnExportLaporan').addEventListener('click', ()=>{
+    const baris = ambilBarisLaporan();
+    let csv = 'Tanggal,Nama Guru,Status,Jam Masuk,Jam Pulang,Keterangan\n';
+    baris.forEach(b=>{
+      csv += [
+        b.tanggal,
+        `"${b.nama.replace(/"/g,'""')}"`,
+        b.status,
+        b.jamMasuk,
+        b.jamPulang,
+        `"${b.keterangan.replace(/"/g,'""')}"`
+      ].join(',') + '\n';
+    });
+    const blob = new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `laporan-presensi-guru-${todayStr()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  /* ===================== INIT ===================== */
+  muatData();
+  updateJam();
+})();
+</script>
+
+</body>
+</html>
